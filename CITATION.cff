@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Gastric Cancer Staging Visualization"
+message: "If you use this software in academic work, please cite as below."
+type: software
+authors:
+  - family-names: Dressler
+    given-names: Maximilian Herbert
+    orcid: https://orcid.org/0009-0004-8776-2450
+repository-code: https://github.com/Herbert-Research/gastric-cancer-staging-visualization
+license: MIT
+version: 1.0.0
+date-released: 2025-11-23
+keywords:
+  - gastric cancer
+  - TCGA
+  - survival analysis
+  - Kaplan-Meier
+  - AJCC staging
