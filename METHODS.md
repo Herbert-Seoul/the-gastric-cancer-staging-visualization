@@ -16,7 +16,7 @@ Pairwise log-rank comparisons are adjusted using the Benjamini-Hochberg procedur
 **Rationale:** FDR control is preferred over family-wise error rate methods (e.g., Bonferroni) for exploratory survival analyses where:
 - The number of comparisons is moderate (36 pairwise comparisons for 9 stages)
 - Some false positives are tolerable in exchange for reduced Type II error
-- Results will be validated in prospective Phase 3 data
+- The analysis is exploratory, and no confirmatory claim is made
 
 ### Restricted Mean Survival Time (RMST)
 RMST is computed as the area under the Kaplan-Meier curve up to a specified time horizon τ:
@@ -32,13 +32,12 @@ Confidence intervals are derived via percentile bootstrap (1000 iterations by de
 Stages with n < 15 are excluded from Kaplan-Meier visualization and log-rank testing.
 
 **Justification:**
-- With the observed ~40% event rate, n=15 yields approximately 6 expected events
-- Harrell (2015, §20.2.3) recommends 10-20 events per group for stable survival estimates
-- This threshold balances statistical stability against stage inclusion
+- This is a pragmatic choice that keeps clinically relevant stages in the figure
+- It is too small for stable medians: Stage IA has 15 patients and only 2 deaths
+- Stage-specific medians from small groups should not be cited
 
 ## References
 
 1. Kaplan EL, Meier P. Nonparametric estimation from incomplete observations. J Am Stat Assoc. 1958;53(282):457-481.
 2. Benjamini Y, Hochberg Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. J R Stat Soc B. 1995;57(1):289-300.
-3. Harrell FE. Regression Modeling Strategies. 2nd ed. Springer; 2015.
-4. Royston P, Parmar MK. Restricted mean survival time: an alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome. BMC Med Res Methodol. 2013;13:152.
+3. Royston P, Parmar MK. Restricted mean survival time: an alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome. BMC Med Res Methodol. 2013;13:152.

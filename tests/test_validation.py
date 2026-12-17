@@ -1,12 +1,7 @@
-"""Validation tests comparing pipeline outputs against published TCGA benchmarks.
+"""Plausibility checks for the survival output.
 
-These tests verify that our survival estimates are concordant with the authoritative
-TCGA PanCancer Clinical Data Resource (Liu et al., Cell 2018).
-
-Reference:
-    Liu J, Lichtenberg T, Hoadley KA, et al. An Integrated TCGA Pan-Cancer Clinical
-    Data Resource to Drive High-Quality Survival Outcome Analytics. Cell. 2018;
-    173(2):400-416.e11. doi:10.1016/j.cell.2018.02.052
+These tests check that the output is in a plausible range. They are not a
+validation: there is no independent cohort, and the ranges are the author's own.
 """
 
 import pytest
@@ -15,15 +10,14 @@ import staging_visualization as sv
 
 
 class TestTCGABenchmarkValidation:
-    """Validate pipeline outputs against published TCGA-STAD survival benchmarks."""
+    """Check that the survival output is plausible."""
 
     def test_stage_iv_median_os_within_published_range(self, preprocessed_cohort, real_config):
         """
-        Verify Stage IV median OS is within published range (12-15 months).
-        
-        Published benchmark: TCGA-STAD Stage IV patients typically show
-        median overall survival of 12-15 months per Liu et al. 2018 and
-        cBioPortal survival module.
+        Check that Stage IV median OS stays in a wide plausible range.
+
+        The range (8-20 months) is a guard against coding errors, not a
+        published benchmark.
         """
         summary = sv.build_survival_summary(
             preprocessed_cohort, real_config["stage_ordering"]["ajcc_stages"]
@@ -32,7 +26,6 @@ class TestTCGABenchmarkValidation:
         assert "Stage IV" in summary.index, "Stage IV must be present in cohort"
         stage_iv_median = summary.loc["Stage IV", "median_os"]
         
-        # Published benchmark: 12-15 months for metastatic gastric cancer
         assert 8.0 <= stage_iv_median <= 20.0, (
             f"Stage IV median OS ({stage_iv_median:.1f} mo) outside expected range (8-20 mo)"
         )

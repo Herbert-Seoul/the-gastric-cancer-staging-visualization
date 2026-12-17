@@ -1,13 +1,9 @@
 # Gastric Cancer Staging Visualization
 
-[![Run Tests](https://github.com/Herbert-Research/gastric-cancer-staging-visualization/actions/workflows/test.yml/badge.svg)](https://github.com/Herbert-Research/gastric-cancer-staging-visualization/actions/workflows/test.yml)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code Coverage](https://img.shields.io/badge/coverage-92%25-brightgreen.svg)]()
 [![Type Checked](https://img.shields.io/badge/mypy-type%20checked-blue.svg)](http://mypy-lang.org/)
-[![TCGA Validated](https://img.shields.io/badge/TCGA-validated-green.svg)](#validation-against-published-tcga-results)
-
-> **CI Status:** The test workflow runs across Python 3.9, 3.10, 3.11, and 3.12, with mypy type checking and docstring coverage checks. See [GitHub Actions](https://github.com/Herbert-Research/gastric-cancer-staging-visualization/actions) for live build status.
 
 Python package for reproducible retrospective analysis of AJCC staging and overall survival in the TCGA STAD PanCanAtlas cohort. The project generates baseline figures and summary statistics for gastric cancer staging research.
 
@@ -20,38 +16,38 @@ Python package for reproducible retrospective analysis of AJCC staging and overa
 
 ## Central Hypothesis
 
-**AJCC pathological staging stratifies TCGA-STAD patients into distinct survival groups, with early-stage (Stage IA: 72.2 months median OS) and advanced-stage (Stage IV: 12.0 months median OS) disease showing a clinically meaningful survival gradient.**
+**Recorded AJCC stage is associated with overall survival in TCGA-STAD.** Grouped into stages I to IV (complete cases, n=416, 161 deaths), survival differs clearly (log-rank χ²=31.8, df 3, p<0.001):
 
-This repository provides survival baselines for the TCGA-STAD cohort. If pursued as part of a broader research programme, these baselines could serve as calibration targets for prospective validation studies.
+| Stage | Patients | Deaths | 12-month OS (95% CI) | 24-month OS (95% CI) | At risk at 24 months |
+|-------|----------|--------|----------------------|----------------------|----------------------|
+| I | 56 | 12 | 91% (79–96) | 83% (68–91) | 19 |
+| II | 130 | 36 | 81% (73–87) | 68% (57–76) | 35 |
+| III | 186 | 86 | 75% (67–81) | 51% (42–59) | 51 |
+| IV | 44 | 27 | 52% (35–67) | 29% (15–45) | 8 |
+
+The cohort mixes four AJCC editions (7th: 290 patients, 6th: 127, 5th: 22, 4th: 1). In the 290 patients staged with the 7th edition, the association remains (p=0.001).
+
+TCGA is **not** a calibration target for Korean patients. It is a mostly Western cohort with far worse survival: in the KLASS-02 trial, 5-year overall survival after R0 resection was about 89% ([Son et al., 2022](https://doi.org/10.1001/jamasurg.2022.2749)).
 
 ## Scientific Context and Objectives
 
-This repository performs **retrospective survival analysis** of the TCGA-STAD cohort. If pursued as part of a multi-phase dissertation, the proposed research arc would be:
+This repository performs **retrospective survival analysis** of the TCGA-STAD cohort. It is a descriptive exercise and contains no prediction model. It:
 
-| Phase | Data Source | Objective |
-|-------|-------------|-----------|
-| 1 (Current) | TCGA STAD | Establish survival baselines and identify high-burden T/N combinations requiring guidance |
-| 2 | KLASS Video Archives | Develop station-specific risk models from surgical annotations |
-| 3 | Prospective KLASS | Validate guidance system against contemporary outcomes |
+1. Shows how T and N categories are distributed. The most frequent combinations are T3N1 (56 patients), T3N0 (54), and T3N2 (43).
+2. Shows overall survival by recorded AJCC stage.
+3. Provides a reproducible workflow that can be adapted to other cohorts.
 
-Before station-specific lymphadenectomy guidance can be prospectively deployed, it must be calibrated against well-characterised retrospective baselines. This codebase establishes those baselines by:
-
-1. Quantifying disease burden heterogeneity via TNM heatmaps, identifying T3/N1 and T3/N2 as dominant populations requiring optimized nodal harvest
-2. Documenting existing outcome gradients via Kaplan-Meier analysis, establishing the 6-fold survival differential (Stage IA: 72.2 mo vs Stage IV: 12.0 mo) that guidance must address
-3. Providing a reproducible analysis workflow that can be adapted for later cohort integration
+The data contain no station-level lymph node information and only 23 patients with T1 tumors. They therefore say nothing about station-specific risk or early gastric cancer.
 
 ## Data Provenance and Governance
 
   - **Source Stream:** TCGA STAD PanCanAtlas 2018 clinical release (`data/tcga_2018_clinical_data.tsv`).
-  - **Content:** Hashed patient identifiers, AJCC TNM annotations (6th/7th editions), and overall survival metadata.
+  - **Content:** Public TCGA patient barcodes, AJCC TNM annotations (4th to 7th edition, not harmonised), and overall survival metadata.
   - **Compliance:** Data remain de-identified, publicly licensed, and cited according to TCGA policy. Survival statements in this repository are purely observational and should be validated locally before informing interventional guidance.
 
 ## Regulatory and Ethical Compliance
 
-This analysis uses publicly available data from The Cancer Genome Atlas (TCGA) Program, accessed in accordance with:
-
-- **NIH Genomic Data Sharing Policy** (NOT-OD-14-124)
-- **TCGA Data Use Certification Agreement** via the GDC Data Portal
+This analysis uses open-access clinical data from The Cancer Genome Atlas (TCGA) Program, downloaded from cBioPortal. No controlled-access data are used.
 
 All data are de-identified and classified as non-human subjects research under 45 CFR 46.102. No Institutional Review Board (IRB) approval was required for secondary analysis of this publicly available dataset.
 
@@ -105,11 +101,10 @@ flowchart TD
 Stages with fewer than 15 patients are excluded from Kaplan-Meier
 analyses and log-rank comparisons. This threshold balances:
 
-1. **Statistical stability**: With the cohort's ~40% event rate,
-   n=15 provides ~6 expected events per group
+1. **Statistical stability**: n=15 is a pragmatic choice and still too small for
+   stable medians. Stage IA has 15 patients and only 2 deaths
 2. **Stage inclusion**: Higher thresholds would exclude clinically
    relevant stages (e.g., Stage IA with n=15)
-3. **Precedent**: Consistent with TCGA PanCanAtlas conventions
 
 Users may override this threshold with `--km-min-group`.
 
@@ -129,7 +124,7 @@ a practical and powerful approach to multiple testing. J R Stat Soc B.
 
 ## Example Output
 
-Running the default configuration produces clinically interpretable summaries:
+Output of the default configuration. Medians of small groups are unstable; the Stage IA value rests on a single patient (see below):
 
 ```text
 
@@ -178,7 +173,7 @@ Log-Rank Test (Omnibus):
 
 ```
 
-This output quantifies survival gradients from 72.2 months in Stage IA down to 12.0 months in Stage IV, illustrating the outcome heterogeneity captured by AJCC stage groups.
+**Do not cite the Stage IA median of 72.2 months.** Only 2 of 15 patients died, and the value comes from the last patient still under observation. That patient was staged with the 4th AJCC edition and is recorded as T2N0, which is not stage IA. Without this patient the median is not reached. Use the grouped table at the top instead.
 
 *Note: Patient counts in survival summaries reflect complete-case analysis requiring both AJCC stage and overall survival annotations. Staging distribution totals (n=421) include all patients with AJCC staging regardless of survival data availability.*
 
@@ -206,7 +201,7 @@ This output quantifies survival gradients from 72.2 months in Stage IA down to 1
 ### T×N Stage Heatmap
 ![T×N Heatmap](figures/tn_heatmap.png)
 
-*Patient distribution across T and N staging combinations. T3/N1 identified as the highest-burden subgroup.*
+*Patient distribution across T and N staging combinations. T3N1 (56) and T3N0 (54) are the most frequent.*
 
 ### Stage Distribution
 ![Stage Distribution](figures/tnm_staging_distribution.png)
@@ -216,7 +211,7 @@ This output quantifies survival gradients from 72.2 months in Stage IA down to 1
 **RMST (Clinically Oriented Supplement)**
 
   - RMST offers a censoring-robust average survival time over a fixed horizon; enable it with `--rmst-months 60` to mirror 5-year endpoints commonly cited in surgical oncology.
-  - Example (TCGA STAD, 60-month horizon): Stage IA ≈ 54.8 months vs Stage IV ≈ 23.1 months (n=15 vs n=44). Underpowered strata (e.g., Stage I, Stage III) are automatically excluded.
+  - Example (TCGA STAD, 60-month horizon): Stage IA ≈ 54.8 months vs Stage IV ≈ 23.1 months (n=15 vs n=44). Only 18 patients in the whole cohort are still at risk at 60 months, so these values depend heavily on extrapolation; a horizon of 36 months or less is more defensible. Underpowered strata (e.g., Stage I, Stage III) are automatically excluded.
 
 ## Usage
 
@@ -286,29 +281,15 @@ python -m staging_visualization --rmst-months 60
 This repository uses software engineering practices appropriate for medical research applications:
 
   - **Static Type Checking:** `mypy` type checking with the flag set in `mypy.ini` (`disallow_untyped_defs`, `no_implicit_optional`, `warn_return_any`, and related options), including TypedDict specifications for configuration contracts. This catches configuration key typos and type mismatches before runtime, reducing the risk of analysis errors.
-  - **Automated Testing:** A `pytest` suite under `tests/` validates core functionality including configuration loading, data harmonization, survival analysis logic, plotting, end-to-end execution, property-based invariants, and concordance against published TCGA benchmarks.
-  - **Continuous Integration:** GitHub Actions workflow runs type checking and tests on every commit, ensuring code quality is maintained throughout development.
+  - **Automated Testing:** A `pytest` suite under `tests/` validates core functionality including configuration loading, data harmonization, survival analysis logic, plotting, end-to-end execution, property-based invariants, and plausibility checks of the survival output.
 
 These measures support reproducibility and reduce the risk of avoidable analysis errors.
 
-### Validation Against Published TCGA Results
+### Plausibility Checks, Not Validation
 
-To ensure analytical correctness, our survival estimates were validated against the authoritative TCGA PanCancer Clinical Data Resource (Liu et al., *Cell* 2018). The table below compares our computed values with published benchmarks:
+The tests check that the output is plausible, for example that stage IV has worse survival than earlier stages. This is **not** an external validation: every published TCGA-STAD analysis uses the same patients.
 
-| Stage | This Pipeline | Liu et al. 2018 | Concordance |
-|-------|---------------|-----------------|-------------|
-| Stage IA | Median OS: 72.2 mo, n=15 | Early stages pooled, favorable prognosis | ✓ |
-| Stage IV | Median OS: 12.0 mo, n=44 | Advanced stages: ~12-15 mo median | ✓ |
-| Overall log-rank | χ²=33.09, p<0.001 | Significant stage-survival association | ✓ |
-
-**Validation Notes:**
-- Stage IV median OS (12.0 months) aligns with published TCGA-STAD estimates of 12-15 months for metastatic disease
-- The 6-fold survival differential between Stage IA (72.2 mo) and Stage IV (12.0 mo) is consistent with expected AJCC prognostic gradients
-- Event rates (13% Stage IA vs. 61% Stage IV) reflect appropriate censoring patterns for early vs. advanced disease
-
-**External Validation Resources:**
-- [cBioPortal TCGA-STAD Survival Analysis](https://www.cbioportal.org/study/summary?id=stad_tcga_pan_can_atlas_2018)
-- Liu J, et al. *Cell*. 2018;173(2):400–416 ([DOI: 10.1016/j.cell.2018.02.052](https://doi.org/10.1016/j.cell.2018.02.052))
+Correction: earlier versions showed a "TCGA validated" badge and a table that credited Liu et al. (2018) with stage-specific medians of 12–15 months. These values could not be traced to the paper and have been removed. Note also that only 27 of the 44 stage IV patients are recorded as M1; older AJCC editions placed some patients without distant metastases in stage IV.
 
 ## Development Commands
 
@@ -354,15 +335,17 @@ This safeguard allows users to verify dataset compatibility without auditing sou
 
   - **Retrospective Nature:** Reported survival summaries reflect historical outcomes from prospectively consented cohorts; they are observational and not intended for causal inference without local validation.
   - **AJCC Groupings:** Staging labels follow those embedded within the TCGA clinical records; stages are harmonised but not re-derived from raw TNM values.
-  - **Survival Endpoint:** Summaries reflect overall survival (OS); disease-free intervals were not uniformly available in the 2018 PanCanAtlas release used for this pilot.
+  - **Survival Endpoint:** Summaries reflect overall survival (OS); disease-free time is available for only 257 of 440 patients, progression-free time for 437. Neither is analysed here yet.
 
 ### Interpreting Survival Estimates
 
-Reviewers may note apparent non-monotonic patterns in median OS across stages (e.g., Stage IIIB ≈ Stage IB). This is methodologically expected:
+Medians do not fall steadily across substages (e.g., IIIA 25.7 vs IIIB 26.3 months). Likely reasons:
 
-- **Differential Censoring:** Stages with lower event rates (e.g., IB at 26%) have more censored observations, biasing median estimates compared to stages with higher event rates (e.g., IIIB at 44%).
+- **Mixed AJCC editions:** The same label can mean different disease in different editions.
 
-- **Small Sample Variability:** With n=39 for both IB and IIIC, stochastic variation can produce overlapping point estimates even when true underlying distributions differ.
+- **Heavy censoring:** Many patients were followed only briefly. This does not bias the median if censoring is unrelated to prognosis, but it makes it imprecise or impossible to estimate ("NR").
+
+- **Small groups:** With 39 patients each in IB and IIIC, chance variation is large.
 
 - **Confidence Interval Overlap:** The Kaplan-Meier figure (`km_by_stage.png`) demonstrates substantial confidence band overlap between adjacent stages, consistent with expected statistical uncertainty.
 
@@ -380,7 +363,7 @@ This analysis inherits several well-documented limitations of TCGA cohorts:
 
 - **Temporal Heterogeneity:** Cases span multiple years of accrual during which treatment paradigms evolved, particularly regarding perioperative chemotherapy adoption.
 
-These limitations are explicitly acknowledged to contextualize the calibration targets established by this analysis. Later prospective validation would be needed to assess generalizability in contemporary cohorts.
+Because of these limitations, the results must not be used as calibration targets for other cohorts.
 
 ## Repository Stewardship
 
@@ -404,7 +387,7 @@ Pre-generated figures and statistical summaries are intentionally included in `f
 
 2. **Reproducibility Verification:** Committed figures serve as reference outputs against which local regeneration can be validated, ensuring environmental consistency.
 
-3. **Repository Size:** At ~500KB total, these artifacts remain well within Git's practical limits and do not warrant Git LFS overhead.
+3. **Repository Size:** At ~900KB total, these artifacts remain well within Git's practical limits and do not warrant Git LFS overhead.
 
 **For Production Pipelines:** In CI/CD contexts or multi-contributor projects, these artifacts would typically be `.gitignore`d and published via artifact storage (e.g., GitHub Releases, S3). The current approach prioritizes immediate reproducibility checks over strict artifact separation.
 
@@ -436,10 +419,9 @@ AI-assisted tooling was used to support code review, test maintenance, documenta
 ### Version Control Strategy
 This repository uses checksum-based verification rather than Git-based data versioning (e.g., DVC) due to:
 1. Static nature of the TCGA 2018 PanCancer Atlas release
-2. File size within Git's practical limits (~50KB)
+2. File size within Git's practical limits (~240KB)
 3. Reproducibility ensured via documented acquisition protocol
 
-For future phases involving larger datasets (KLASS video archives), we will implement DVC with remote storage on institutional infrastructure.
 
 ### Changelog
 | Date | Description |
